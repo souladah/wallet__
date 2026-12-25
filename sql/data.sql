@@ -1,3 +1,4 @@
+-- Active: 1798102975748@@127.0.0.1@3306@money_tracker
 USE money_tracker;
 
 
