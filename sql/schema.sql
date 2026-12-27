@@ -48,3 +48,4 @@ CREATE TABLE transactions (
         ON UPDATE CASCADE
 );
 
+select * from users ;

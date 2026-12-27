@@ -12,15 +12,14 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
         $message="le password doit contenir plus que 8 caractere";
     }
     if(empty($message)){ 
-        $ps=password_hash($_POST['password'],PASSWORD_DEFAULT);
-        $email=$_POST['email'];
 
         $stm=$conex->prepare("SELECT * FROM users WHERE email=?");
         $stm->execute([$_POST['email']]);
         $user=$stm->fetch(PDO::FETCH_ASSOC);
-        if ($user && password_verify($ps, $user['password'])) {
+        if ($user && password_verify($_POST['password'], $user['password'])) { 
+                session_regenerate_id(true);
                 $_SESSION['user_id']=$user['id'];
-                header("location:dahsbord.php/?{$user['id']}");
+                header("location:dahsbord.php");
                 exit;
             }else{
                 $message="password ou email incorect";
