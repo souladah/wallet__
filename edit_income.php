@@ -1,7 +1,7 @@
 <?php
 
-require_once 'auth.php';
-require_once 'db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/config/db.php';
 
 $errors = [];
 
@@ -33,7 +33,7 @@ $new_category = '';
 
 $stmt = $conex->prepare(
     "SELECT id, name FROM categories
-     WHERE user_id = ? AND type IN ('income', 'both')
+     WHERE user_id = ? AND type='income'
      ORDER BY name ASC"
 );
 

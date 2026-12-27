@@ -1,7 +1,7 @@
 <?php
 
-require_once 'auth.php';
-require_once 'db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/config/db.php';
 
 $username = $_SESSION['user_name'];
 

@@ -1,7 +1,7 @@
 <?php
 
-require_once 'auth.php';
-require_once 'db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/config/db.php';
 
 $errors = [];
 
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($amount) || empty($description) || empty($transaction_date)) {
         $errors[] = "Tous les champs sont obligatoires.";
-    } elseif (!is_numeric($amount) || $amount <= 0) {
+    } elseif ( $amount <= 0) {
         $errors[] = "Le montant doit être supérieur à zéro.";
     }
 
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $category_id
         ]);
 
-        header("Location: expense.php");
+        header("Location: expenses.php");
         exit;
     }
 }

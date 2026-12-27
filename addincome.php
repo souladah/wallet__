@@ -1,7 +1,7 @@
 <?php
 
-require_once 'auth.php';
-require_once 'db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/config/db.php';
 
 $errors = [];
 
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($amount) || empty($description) || empty($transaction_date)) {
         $errors[] = "Tous les champs sont obligatoires.";
-    } elseif (!is_numeric($amount) || $amount <= 0) {
+    } elseif ($amount <= 0) {
         $errors[] = "Le montant doit être supérieur à zéro.";
     }
 
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "SELECT id FROM categories
                  WHERE id = ?
                  AND user_id = ?
-                 AND type IN ('income', 'both')"
+                 AND type ='income'"
             );
 
             $stmt->execute([
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $category_id
         ]);
 
-        header("Location: income.php");
+        header("Location: incomes.php");
         exit;
     }
 }
@@ -122,7 +122,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             name="amount"
             step="0.01"
             min="0.01"
-            value="<?= htmlspecialchars($amount) ?>"
             required
         >
 
@@ -132,7 +131,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input
             type="text"
             name="description"
-            value="<?= htmlspecialchars($description) ?>"
             required
         >
 
@@ -142,7 +140,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input
             type="date"
             name="transaction_date"
-            value="<?= htmlspecialchars($transaction_date) ?>"
             required
         >
 
@@ -169,9 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Ou créer une nouvelle catégorie :</label>
         <input
             type="text"
-            name="new_category"
-            value="<?= htmlspecialchars($new_category) ?>"
-        >
+            name="new_category">
 
         <br><br>
 

@@ -1,11 +1,11 @@
 <?php
 
-require_once 'auth.php';
-require_once 'db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/config/db.php';
 
 $errors = [];
 
-$id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
+$id = filter_var($_GET['id'] , FILTER_VALIDATE_INT);
 
 if (!$id) {
     header("Location: expenses.php");
@@ -33,7 +33,7 @@ $new_category = '';
 
 $stmt = $conex->prepare(
     "SELECT id, name FROM categories
-     WHERE user_id = ? AND type IN ('expense', 'both')
+     WHERE user_id = ? AND type ='expense'
      ORDER BY name ASC"
 );
 
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($amount === '' || $description === '' || $transaction_date === '') {
         $errors[] = "Tous les champs sont obligatoires.";
-    } elseif (!is_numeric($amount) || $amount <= 0) {
+    } elseif ($amount <= 0) {
         $errors[] = "Le montant doit être supérieur à zéro.";
     }
 
