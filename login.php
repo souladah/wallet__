@@ -19,6 +19,7 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
         if ($user && password_verify($_POST['password'], $user['password'])) { 
                 session_regenerate_id(true);
                 $_SESSION['user_id']=$user['id'];
+                $_SESSION['user_name']=$user['full_name'];
                 header("location:dahsbord.php");
                 exit;
             }else{
