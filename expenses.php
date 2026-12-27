@@ -59,7 +59,10 @@ $expenses = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <td><?= htmlspecialchars($expense['transaction_date']) ?></td>
 
                 <td>
-                    <?= htmlspecialchars($expense['category_name'] ?? 'Sans catégorie') ?>
+                    <?php
+                        $category_name = isset($expense['category_name']) ? $expense['category_name'] : 'Sans catégorie';
+                        echo htmlspecialchars($category_name);
+                    ?>
                 </td>
 
                 <td>

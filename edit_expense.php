@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/includes/auth.php';
@@ -5,9 +6,9 @@ require_once __DIR__ . '/config/db.php';
 
 $errors = [];
 
-$id = filter_var($_GET['id'] , FILTER_VALIDATE_INT);
+$id = filter_var($_GET['id'], FILTER_VALIDATE_INT);
 
-if (!$id) {
+if ($id === false) {
     header("Location: expenses.php");
     exit;
 }
@@ -28,12 +29,11 @@ if (!$transaction) {
 $amount = $transaction['amount'];
 $description = $transaction['description'];
 $transaction_date = $transaction['transaction_date'];
-$category_id = $transaction['category_id'] ?? '';
-$new_category = '';
+$category_id = $transaction['category_id'];
 
 $stmt = $conex->prepare(
     "SELECT id, name FROM categories
-     WHERE user_id = ? AND type ='expense'
+     WHERE user_id = ? AND type IN ('expense', 'both')
      ORDER BY name ASC"
 );
 
@@ -42,31 +42,20 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $amount = $_POST['amount'] ?? '';
-    $description = $_POST['description'] ?? '';
-    $transaction_date = $_POST['transaction_date'] ?? '';
-    $category_id = $_POST['category_id'] ?? '';
-    $new_category = $_POST['new_category'] ?? '';
+    $amount = $_POST['amount'];
+    $description = $_POST['description'];
+    $transaction_date = $_POST['transaction_date'];
+    $category_id = $_POST['category_id'];
 
-    if ($amount === '' || $description === '' || $transaction_date === '') {
+    if (empty($amount) || empty($description) || empty($transaction_date)) {
         $errors[] = "Tous les champs sont obligatoires.";
-    } elseif ($amount <= 0) {
+    } elseif (!is_numeric($amount) || $amount <= 0) {
         $errors[] = "Le montant doit être supérieur à zéro.";
     }
 
     if (empty($errors)) {
 
-        if ($new_category !== '') {
-
-            $stmt = $conex->prepare(
-                "INSERT INTO categories (name, type, user_id)
-                 VALUES (?, 'expense', ?)"
-            );
-
-            $stmt->execute([$new_category, $_SESSION['user_id']]);
-            $category_id = $conex->lastInsertId();
-
-        } elseif ($category_id !== '') {
+        if ($category_id != '') {
 
             $stmt = $conex->prepare(
                 "SELECT id FROM categories
@@ -146,21 +135,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <label>Catégorie :</label>
         <select name="category_id">
+
             <option value="">Sans catégorie</option>
 
             <?php foreach ($categories as $category): ?>
-                <option value="<?= $category['id'] ?>"
-                    <?= $category_id == $category['id'] ? 'selected' : '' ?>>
+                <option value="<?= $category['id'] ?>">
                     <?= htmlspecialchars($category['name']) ?>
                 </option>
             <?php endforeach; ?>
+
         </select>
-
-        <br><br>
-
-        <label>Ou nouvelle catégorie :</label>
-        <input type="text" name="new_category"
-               value="<?= htmlspecialchars($new_category) ?>">
 
         <br><br>
 

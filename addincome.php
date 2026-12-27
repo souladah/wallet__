@@ -9,12 +9,11 @@ $amount = "";
 $description = "";
 $transaction_date = "";
 $category_id = "";
-$new_category = "";
 
 $stmt = $conex->prepare(
     "SELECT id, name
      FROM categories
-     WHERE user_id = ? AND type ='income'
+     WHERE user_id = ? AND type IN ('income', 'both')
      ORDER BY name ASC"
 );
 
@@ -27,37 +26,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = $_POST['description'];
     $transaction_date = $_POST['transaction_date'];
     $category_id = $_POST['category_id'];
-    $new_category = $_POST['new_category'];
 
     if (empty($amount) || empty($description) || empty($transaction_date)) {
         $errors[] = "Tous les champs sont obligatoires.";
-    } elseif ($amount <= 0) {
+    } elseif (!is_numeric($amount) || $amount <= 0) {
         $errors[] = "Le montant doit être supérieur à zéro.";
     }
 
     if (empty($errors)) {
 
-        if ($new_category !== '') {
-
-            $stmt = $conex->prepare(
-                "INSERT INTO categories (name, type, user_id)
-                 VALUES (?, 'income', ?)"
-            );
-
-            $stmt->execute([
-                $new_category,
-                $_SESSION['user_id']
-            ]);
-
-            $category_id = $conex->lastInsertId();
-
-        } elseif ($category_id !== '') {
+        if ($category_id != '') {
 
             $stmt = $conex->prepare(
                 "SELECT id FROM categories
-                 WHERE id = ?
-                 AND user_id = ?
-                 AND type ='income'"
+                 WHERE id = ? AND user_id = ?
+                 AND type IN ('income', 'both')"
             );
 
             $stmt->execute([
@@ -90,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $category_id
         ]);
 
-        header("Location: incomes.php");
+        header('Location: incomes.php');
         exit;
     }
 }
@@ -99,11 +82,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ajouter un revenu</title>
 </head>
+
 <body>
 
     <h1>Ajouter un revenu</h1>
@@ -117,56 +102,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="POST">
 
         <label>Montant :</label>
-        <input
-            type="number"
-            name="amount"
-            step="0.01"
-            min="0.01"
-            required
-        >
+        <input type="number" name="amount" step="0.01" min="0.01"
+               value="<?= htmlspecialchars($amount) ?>" required>
 
         <br><br>
 
         <label>Description :</label>
-        <input
-            type="text"
-            name="description"
-            required
-        >
+        <input type="text" name="description"
+               value="<?= htmlspecialchars($description) ?>" required>
 
         <br><br>
 
         <label>Date :</label>
-        <input
-            type="date"
-            name="transaction_date"
-            required
-        >
+        <input type="date" name="transaction_date"
+               value="<?= htmlspecialchars($transaction_date) ?>" required>
 
         <br><br>
 
         <label>Catégorie :</label>
+
         <select name="category_id">
 
             <option value="">Sans catégorie</option>
 
             <?php foreach ($categories as $category): ?>
-                <option
-                    value="<?= $category['id'] ?>"
-                    <?= $category_id == $category['id'] ? 'selected' : '' ?>
-                >
+                <option value="<?= $category['id'] ?>">
                     <?= htmlspecialchars($category['name']) ?>
                 </option>
             <?php endforeach; ?>
 
         </select>
-
-        <br><br>
-
-        <label>Ou créer une nouvelle catégorie :</label>
-        <input
-            type="text"
-            name="new_category">
 
         <br><br>
 
@@ -176,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <br>
 
-    <a href="income.php">Retour aux revenus</a>
+    <a href="incomes.php">Retour aux revenus</a>
 
 </body>
 </html>

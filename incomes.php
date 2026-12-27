@@ -59,7 +59,10 @@ $incomes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <td><?= htmlspecialchars($income['transaction_date']) ?></td>
 
                 <td>
-                    <?= htmlspecialchars($income['category_name'] ?? 'Sans catégorie') ?>
+                    <?php
+                        $category_name = isset($income['category_name']) ? $income['category_name'] : 'Sans catégorie';
+                        echo htmlspecialchars($category_name);
+                    ?>
                 </td>
 
                 <td>

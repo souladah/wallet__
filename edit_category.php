@@ -1,10 +1,11 @@
 <?php
+
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/config/db.php';
 
-$id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
+$id = filter_var($_GET['id'], FILTER_VALIDATE_INT);
 
-if (!$id) {
+if ($id === false) {
     header('Location: categories.php');
     exit;
 }
@@ -13,7 +14,9 @@ $stmt = $conex->prepare(
     "SELECT * FROM categories
      WHERE id = ? AND user_id = ?"
 );
+
 $stmt->execute([$id, $_SESSION['user_id']]);
+
 $category = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$category) {
@@ -21,23 +24,32 @@ if (!$category) {
     exit;
 }
 
-$error = '';
+$name = $category['name'];
+$description = $category['description'];
+$type = $category['type'];
+
+$errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $type = $_POST['type'] ?? '';
 
-    if ($name === '') {
-        $error = 'Le nom est obligatoire.';
-    } elseif (!in_array($type, ['income', 'expense', 'both'], true)) {
-        $error = 'Type de catégorie invalide.';
-    } else {
+    $name = $_POST['name'];
+    $description = $_POST['description'];
+    $type = $_POST['type'];
+
+    if (empty($name)) {
+        $errors[] = "Le nom est obligatoire.";
+    } elseif (!in_array($type, ['income', 'expense', 'both'])) {
+        $errors[] = "Type invalide.";
+    }
+
+    if (empty($errors)) {
+
         $stmt = $conex->prepare(
             "UPDATE categories
              SET name = ?, description = ?, type = ?
              WHERE id = ? AND user_id = ?"
         );
+
         $stmt->execute([
             $name,
             $description,
@@ -50,53 +62,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+
 ?>
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifier une catégorie</title>
 </head>
+
 <body>
 
     <h1>Modifier une catégorie</h1>
 
-    <?php if ($error !== ''): ?>
-        <p><?= htmlspecialchars($error) ?></p>
-    <?php endif; ?>
+    <?php foreach ($errors as $error): ?>
+        <p style="color: red;">
+            <?= htmlspecialchars($error) ?>
+        </p>
+    <?php endforeach; ?>
 
     <form method="POST">
-        <label for="name">Nom :</label>
-        <input type="text"
-               id="name"
-               name="name"
-               value="<?= htmlspecialchars($category['name']) ?>"
-               required>
+
+        <label>Nom :</label>
+        <input type="text" name="name"
+               value="<?= htmlspecialchars($name) ?>" required>
 
         <br><br>
 
-        <label for="description">Description :</label>
-        <textarea id="description"
-                  name="description"><?= htmlspecialchars($category['description'] ?? '') ?></textarea>
+        <label>Description :</label>
+        <textarea name="description"><?= htmlspecialchars($description ?? '') ?></textarea>
 
         <br><br>
 
-        <label for="type">Type :</label>
-        <select id="type" name="type">
-            <option value="income" <?= $category['type'] === 'income' ? 'selected' : '' ?>>Revenu</option>
-            <option value="expense" <?= $category['type'] === 'expense' ? 'selected' : '' ?>>Dépense</option>
-            <option value="both" <?= $category['type'] === 'both' ? 'selected' : '' ?>>Les deux</option>
+        <label>Type :</label>
+        <select name="type">
+            <option value="income">Revenu</option>
+            <option value="expense">Dépense</option>
+            <option value="both">Les deux</option>
         </select>
 
         <br><br>
 
         <button type="submit">Modifier</button>
+
     </form>
 
     <br>
-    <a href="categories.php">Retour aux catégories</a>
+    <a href="categories.php">Retour</a>
 
 </body>
 </html>

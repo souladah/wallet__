@@ -5,23 +5,43 @@ require_once __DIR__ . '/config/db.php';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $type = $_POST['type'] ?? '';
 
-    if ($name === '') {
+    $name = $_POST['name'];
+    $description = $_POST['description'];
+    $type = $_POST['type'];
+
+    if (empty($name)) {
         $error = 'Le nom est obligatoire.';
-    } elseif (!in_array($type, ['income', 'expense', 'both'], true)) {
+    } elseif (!in_array($type, ['income', 'expense', 'both'])) {
         $error = 'Type de catégorie invalide.';
     } else {
-        $stmt = $conex->prepare(
-            "INSERT INTO categories (name, description, type, user_id)
-             VALUES (?, ?, ?, ?)"
-        );
-        $stmt->execute([$name, $description, $type, $_SESSION['user_id']]);
 
-        header('Location: categories.php');
-        exit;
+        $stmt = $conex->prepare(
+            "SELECT id FROM categories
+             WHERE name = ? AND type = ? AND user_id = ?"
+        );
+
+        $stmt->execute([$name, $type, $_SESSION['user_id']]);
+
+        if ($stmt->fetch()) {
+            $error = 'Cette catégorie existe déjà.';
+        } else {
+
+            $stmt = $conex->prepare(
+                "INSERT INTO categories (name, description, type, user_id)
+                 VALUES (?, ?, ?, ?)"
+            );
+
+            $stmt->execute([
+                $name,
+                $description,
+                $type,
+                $_SESSION['user_id']
+            ]);
+
+            header('Location: categories.php');
+            exit;
+        }
     }
 }
 ?>
@@ -42,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST">
+
         <label for="name">Nom :</label>
         <input type="text" id="name" name="name" required>
 
@@ -62,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <br><br>
 
         <button type="submit">Ajouter</button>
+
     </form>
 
     <br>

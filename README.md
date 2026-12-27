@@ -4,12 +4,16 @@ Petit projet PHP debutant pour suivre des revenus et des depenses.
 
 ## Structure simple
 
-- `*.php` a la racine : les pages visibles du site.
+- `*.php` a la racine : les pages visibles du site, faciles a trouver pour debuter.
 - `config/db.php` : connexion a la base de donnees.
 - `includes/auth.php` : verification de connexion.
 - `sql/` : scripts de creation de la base.
 - `docs/` : documents du projet.
 - `compose.yaml` et `dockerfile` : lancement du projet avec Docker.
+
+Les pages de transactions utilisent les categories deja creees depuis
+`categories.php` ; il n'y a plus de champ pour creer une categorie depuis
+une page de revenu ou de depense.
 
 ## Pages principales
 
@@ -20,6 +24,8 @@ Petit projet PHP debutant pour suivre des revenus et des depenses.
 - `addincome.php` et `addexpense.php` : ajout.
 - `edit_income.php` et `edit_expense.php` : modification.
 - `delete_income.php` et `delete_expense.php` : suppression.
+- `categories.php`, `add_category.php`, `edit_category.php` et
+  `delete_category.php` : gestion des categories.
 
 ## Principe important
 
