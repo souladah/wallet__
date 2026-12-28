@@ -3,7 +3,7 @@
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/config/db.php';
 
-$id = filter_var($_GET['id'], FILTER_VALIDATE_INT);
+$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
 if ($id === false) {
     header('Location: categories.php');
@@ -40,6 +40,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Le nom est obligatoire.";
     } elseif (!in_array($type, ['income', 'expense', 'both'])) {
         $errors[] = "Type invalide.";
+    }
+
+    if (empty($errors)) {
+        $stmt = $conex->prepare(
+            "SELECT id FROM categories
+             WHERE name = ? AND type = ? AND user_id = ? AND id != ?"
+        );
+        $stmt->execute([$name, $type, $_SESSION['user_id'], $id]);
+
+        if ($stmt->fetch()) {
+            $errors[] = "Cette catégorie existe déjà.";
+        }
     }
 
     if (empty($errors)) {
@@ -98,9 +110,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <label>Type :</label>
         <select name="type">
-            <option value="income">Revenu</option>
-            <option value="expense">Dépense</option>
-            <option value="both">Les deux</option>
+            <option value="income" <?= $type === 'income' ? 'selected' : '' ?>>Revenu</option>
+            <option value="expense" <?= $type === 'expense' ? 'selected' : '' ?>>Dépense</option>
+            <option value="both" <?= $type === 'both' ? 'selected' : '' ?>>Les deux</option>
         </select>
 
         <br><br>

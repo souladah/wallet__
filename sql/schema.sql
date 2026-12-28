@@ -1,4 +1,4 @@
-CREATE DATABASE money_tracker;
+CREATE DATABASE IF NOT EXISTS money_tracker;
 USE money_tracker;
 
 CREATE TABLE users (
@@ -47,5 +47,3 @@ CREATE TABLE transactions (
         ON DELETE SET NULL
         ON UPDATE CASCADE
 );
-
-select * from users ;

@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/includes/auth.php';
@@ -6,7 +5,7 @@ require_once __DIR__ . '/config/db.php';
 
 $errors = [];
 
-$id = filter_var($_GET['id'], FILTER_VALIDATE_INT);
+$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
 if ($id === false) {
     header("Location: incomes.php");
@@ -41,7 +40,6 @@ $stmt->execute([$_SESSION['user_id']]);
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     $amount = $_POST['amount'];
     $description = $_POST['description'];
     $transaction_date = $_POST['transaction_date'];
@@ -139,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <option value="">Sans catégorie</option>
 
             <?php foreach ($categories as $category): ?>
-                <option value="<?= $category['id'] ?>">
+                <option value="<?= $category['id'] ?>" <?= $category['id'] == $category_id ? 'selected' : '' ?>>
                     <?= htmlspecialchars($category['name']) ?>
                 </option>
             <?php endforeach; ?>

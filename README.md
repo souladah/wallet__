@@ -1,47 +1,79 @@
 # Money Tracker
 
-Petit projet PHP debutant pour suivre des revenus et des depenses.
+Application web en PHP et MySQL pour gérer ses revenus et ses dépenses.
 
-## Structure simple
+## Fonctionnalités
 
-- `*.php` a la racine : les pages visibles du site, faciles a trouver pour debuter.
-- `config/db.php` : connexion a la base de donnees.
-- `includes/auth.php` : verification de connexion.
-- `sql/` : scripts de creation de la base.
-- `docs/` : documents du projet.
-- `compose.yaml` et `dockerfile` : lancement du projet avec Docker.
+- Inscription, connexion et déconnexion
+- Ajout, modification, suppression et liste des revenus et des dépenses
+- Gestion des catégories
+- Tableau de bord : totaux, solde et mois en cours
+- Filtre par catégorie et par période, tri par date ou montant
 
-Les pages de transactions utilisent les categories deja creees depuis
-`categories.php` ; il n'y a plus de champ pour creer une categorie depuis
-une page de revenu ou de depense.
+## Technologies
 
-## Pages principales
+PHP 8.2 (PDO), MySQL 8, Apache, HTML et Docker Compose.
 
-- `register.php` : inscription.
-- `login.php` : connexion.
-- `dashboard.php` : accueil apres connexion.
-- `incomes.php` et `expenses.php` : listes.
-- `addincome.php` et `addexpense.php` : ajout.
-- `edit_income.php` et `edit_expense.php` : modification.
-- `delete_income.php` et `delete_expense.php` : suppression.
-- `categories.php`, `add_category.php`, `edit_category.php` et
-  `delete_category.php` : gestion des categories.
+## Installation
 
-## Principe important
+Il faut avoir Docker Desktop installé et démarré.
 
-Chaque page PHP peut contenir :
+**1.** Créer un fichier `.env` à la racine du projet :
 
-1. le PHP qui lit ou enregistre les donnees ;
-2. le HTML affiche dans la page.
-
-Les fichiers `config/db.php` et `includes/auth.php` sont reutilises par plusieurs pages avec `require_once`.
-
-## Lancer le projet
-
-Depuis la racine du projet :
-
-```powershell
-docker compose up --build
+```env
+APP_PORT=8080
+MYSQL_ROOT_PASSWORD=root
+MYSQL_DATABASE=money_tracker
+DB_HOST=db
+DB_USER=root
 ```
 
-Puis ouvrir `http://localhost:8080`.
+**2.** Lancer les conteneurs :
+
+```bash
+docker compose up -d --build
+```
+
+**3.** Attendre environ 30 secondes, puis créer les tables (une seule fois) :
+
+```bash
+docker compose cp sql/schema.sql db:/schema.sql
+docker compose exec db mysql -uroot -proot --default-character-set=utf8mb4 -e "source /schema.sql"
+```
+
+**4.** (Facultatif) Ajouter les données de test :
+
+```bash
+docker compose cp sql/data.sql db:/data.sql
+docker compose exec db mysql -uroot -proot --default-character-set=utf8mb4 -e "source /data.sql"
+```
+
+**5.** Ouvrir http://localhost:8080
+
+## Comptes de test
+
+| Email | Mot de passe |
+|---|---|
+| salma@test.ma | password |
+| youssef@test.ma | password |
+
+## Structure
+
+| Fichier ou dossier | Rôle |
+|---|---|
+| `register.php`, `login.php`, `logout.php` | Authentification |
+| `dashboard.php` | Statistiques |
+| `incomes.php`, `expenses.php` | Listes, filtres et tri |
+| `addincome.php`, `addexpense.php` | Ajout |
+| `edit_*.php`, `delete_*.php` | Modification et suppression |
+| `categories.php`, `add_category.php` | Catégories |
+| `config/db.php` | Connexion à la base |
+| `includes/auth.php` | Protection des pages |
+| `sql/` | Tables et données de test |
+| `docs/` | ERD et diagramme de cas d'utilisation |
+
+## Arrêter le projet
+
+```bash
+docker compose down
+```
